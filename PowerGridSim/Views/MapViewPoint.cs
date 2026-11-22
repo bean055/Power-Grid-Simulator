@@ -5,12 +5,13 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using PowerGridSim.Models;
+using PowerGridSim.ViewModels;
 using System;
 using System.Globalization;
 
 namespace PowerGridSim.Views;
 
-public class MapViewpoint : Control //ADD MOVEMENT ?+ CHANGE WORLD RATIO?
+public class MapViewpoint : Control 
 {
     // 16:9 world. 400 px = 1 mile
     public const double WorldW = 9600, WorldH = 5400;
@@ -29,6 +30,8 @@ public class MapViewpoint : Control //ADD MOVEMENT ?+ CHANGE WORLD RATIO?
     Vector _moveOffset;
     bool _moving;
     MapNode? _moveNode;
+
+    private MainViewModel? vm;
     
     public event Action<MapNode>? NodeMoved;
 
@@ -62,6 +65,24 @@ public class MapViewpoint : Control //ADD MOVEMENT ?+ CHANGE WORLD RATIO?
     public Point ScreenToWorld(Point s) => new((s.X - _pan.X) / _zoom, (s.Y - _pan.Y) / _zoom);
     public Point WorldToScreen(Point w) => new(w.X * _zoom + _pan.X, w.Y * _zoom + _pan.Y);
 
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+
+        if (vm != null)
+            vm.RedrawRequested -= OnRedrawRequested;
+
+        vm = DataContext as MainViewModel;
+
+        if (vm != null)
+            vm.RedrawRequested += OnRedrawRequested;
+    }
+
+    private void OnRedrawRequested(object? sender, EventArgs e)
+    {
+        InvalidateVisual();
+    }
+
     //  input 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
@@ -81,15 +102,29 @@ public class MapViewpoint : Control //ADD MOVEMENT ?+ CHANGE WORLD RATIO?
         else if (props.IsLeftButtonPressed && e.KeyModifiers.HasFlag(KeyModifiers.Control))
         {
             SelectedNode = HitTest(ScreenToWorld(e.GetPosition(this)));
-            _moving = true;
-            _moveNode = SelectedNode;
-            _moveOffset = new Vector(_moveNode.X - mouseWorld.X, _moveNode.Y - mouseWorld.Y);
-            e.Pointer.Capture(this);
-            e.Handled = true;
+            if (SelectedNode != null)
+            {
+                _moving = true;
+                _moveNode = SelectedNode;
+                _moveOffset = new Vector(_moveNode.X - mouseWorld.X, _moveNode.Y - mouseWorld.Y);
+                e.Pointer.Capture(this);
+                e.Handled = true;
+            }
         }
         else if (props.IsLeftButtonPressed)
         {
-            SelectedNode = HitTest(ScreenToWorld(e.GetPosition(this)));
+            var node = HitTest(mouseWorld);
+            if (node != null)
+            {
+                SelectedNode = node;
+                SelectedCable = null;
+            }
+            else
+            {
+                var cable = HitTestCable(mouseWorld);
+                SelectedCable = cable;
+                SelectedNode = null;
+            }
             e.Handled = true;
         }
     }
@@ -116,13 +151,32 @@ public class MapViewpoint : Control //ADD MOVEMENT ?+ CHANGE WORLD RATIO?
             InvalidateVisual();
             e.Handled = true;
         }
+        else
+        {
+            var world = ScreenToWorld(mouseScreen);
+            var node = HitTest(world);
+            var cable = node == null ? HitTestCable(world) : null;
+
+            Cursor = (node != null || cable != null) ? HandCursor : Cursor.Default;
+            if (cable != _hoverCable) { _hoverCable = cable; InvalidateVisual(); }
+        }
+    }
+    protected override void OnPointerExited(PointerEventArgs e)
+    {
+        if (_hoverCable != null) { _hoverCable = null; InvalidateVisual(); }
+        if (!_panning) Cursor = Cursor.Default;
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         if (!_panning && !_moving) return;
+
+        if (_moving && _moveNode != null)
+            NodeMoved?.Invoke(_moveNode);   
+
         _panning = false;
         _moving = false;
+        _moveNode = null;
         e.Pointer.Capture(null);
         Cursor = Cursor.Default;
     }
@@ -153,6 +207,28 @@ public class MapViewpoint : Control //ADD MOVEMENT ?+ CHANGE WORLD RATIO?
         }
         return best;
     }
+    GridCable? HitTestCable(Point world)
+    {
+        if (Blueprint == null) return null;
+        double reach = Math.Max(8, 6 / _zoom);
+        double bestSq = reach * reach;
+        GridCable? best = null;
+        var index = Blueprint.BuildNodeIndex();
+
+        foreach (var c in Blueprint.Cables)
+        {
+            if (!index.TryGetValue(c.FromNodeId, out int a) || !index.TryGetValue(c.ToNodeId, out int b)) continue;
+            var from = Blueprint.Nodes[a]; var to = Blueprint.Nodes[b];
+
+            double dx = to.X - from.X, dy = to.Y - from.Y;
+            double lenSq = dx * dx + dy * dy;
+            double t = lenSq > 0 ? Math.Clamp(((world.X - from.X) * dx + (world.Y - from.Y) * dy) / lenSq, 0, 1) : 0;
+            double px = from.X + t * dx - world.X, py = from.Y + t * dy - world.Y;
+            double sq = px * px + py * py;
+            if (sq <= bestSq) { bestSq = sq; best = c; }
+        }
+        return best;
+    }
 
     void ClampPan()
     {
@@ -168,6 +244,21 @@ public class MapViewpoint : Control //ADD MOVEMENT ?+ CHANGE WORLD RATIO?
         _pan = new Vector(Bounds.Width / 2 - WorldW / 2 * _zoom, Bounds.Height / 2 - WorldH / 2 * _zoom);
         _initialised = true;
     }
+
+    public static readonly StyledProperty<GridCable?> SelectedCableProperty =
+    AvaloniaProperty.Register<MapViewpoint, GridCable?>(nameof(SelectedCable),
+        defaultBindingMode: Avalonia.Data.BindingMode.TwoWay);
+
+    public GridCable? SelectedCable
+    {
+        get => GetValue(SelectedCableProperty);
+        set => SetValue(SelectedCableProperty, value);
+    }
+
+    GridCable? _hoverCable;
+    static readonly Cursor HandCursor = new(StandardCursorType.Hand);
+
+
 
     public override void Render(DrawingContext ctx)
     {
@@ -203,13 +294,20 @@ public class MapViewpoint : Control //ADD MOVEMENT ?+ CHANGE WORLD RATIO?
             }
 
             //CABLES
-            foreach(var cable in Blueprint.Cables)
+            if (Blueprint != null)
             {
-                var fromNode = Blueprint.Nodes.Find(n => n.Id == cable.FromNodeId);
-                var toNode = Blueprint.Nodes.Find(n => n.Id == cable.ToNodeId);
-                if (fromNode != null && toNode!= null)
+                foreach (var cable in Blueprint.Cables)
                 {
-                    ctx.DrawLine(new Pen(Brushes.Gray, 2 / _zoom), new Point(fromNode.X, fromNode.Y), new Point(toNode.X, toNode.Y));
+                    var fromNode = Blueprint.Nodes.Find(n => n.Id == cable.FromNodeId);
+                    var toNode = Blueprint.Nodes.Find(n => n.Id == cable.ToNodeId);
+                    if (fromNode == null || toNode == null) continue;
+
+                    IPen pen =
+                        cable == SelectedCable ? new Pen(Brushes.Yellow, 4 / _zoom) :
+                        cable == _hoverCable ? new Pen(Brushes.LightGray, 3 / _zoom) :
+                                                 new Pen(Brushes.Gray, 2 / _zoom);
+
+                    ctx.DrawLine(pen, new Point(fromNode.X, fromNode.Y), new Point(toNode.X, toNode.Y));
                 }
             }
             // NODES

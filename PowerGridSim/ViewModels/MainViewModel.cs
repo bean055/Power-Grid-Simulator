@@ -1,4 +1,5 @@
-﻿using Avalonia.Threading;
+﻿using Avalonia.Controls;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PowerGridSim.Models;
@@ -19,6 +20,8 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private PowerGridBlueprint? _blueprint;
+    public BlueprintEditor Editor { get; }
+    public event EventHandler? RedrawRequested;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ClockText))]
@@ -30,10 +33,16 @@ public partial class MainViewModel : ObservableObject
     public bool IsAnalyticsMode => !IsLiveMapMode;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(SelectedTypeText))]
+    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(HasNoSelection), nameof(SelectedTypeText))]
     private MapNode? _selectedNode;
     [ObservableProperty]
     private NodeState? _selectedState;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCableSelection), nameof(HasNoSelection), nameof(SelectedCableTypeText), nameof(SelectedCableRoute))]
+    private GridCable? _selectedCable;
+    [ObservableProperty]
+    private CableState? _selectedCableState;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ClockText))]
@@ -46,8 +55,10 @@ public partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ClockText))]
     private double _secondsIntoHour;
 
- 
-
+    public bool HasCableSelection => SelectedCable != null;
+    public bool HasNoSelection => SelectedNode == null && SelectedCable == null;
+    public string SelectedCableTypeText => SelectedCable == null ? "" : $"Cable: {SelectedCable.Type}";
+    public string SelectedCableRoute => SelectedCable == null ? "" : $"{SelectedCable.FromNodeId} → {SelectedCable.ToNodeId}";
 
     public string ClockText
     {
@@ -74,6 +85,8 @@ public partial class MainViewModel : ObservableObject
         _timer.Tick += OnTimerTick;
 
         Blueprint = XmlMapLoader.Load(MapPaths.LoadPath);
+        Editor = new BlueprintEditor(OnEditorBlueprintChanged);
+        Editor.AttachBlueprint(Blueprint);
 
         if (Blueprint != null)
         {
@@ -85,11 +98,12 @@ public partial class MainViewModel : ObservableObject
             RunSimulation();
         }
     }
+
     void RunSimulation()
     {
         if (Blueprint == null) return;
 
-        var events = new List<SimEvent> { new(30, SimEventType.BreakCable, "Cable1") };//to satifsy run
+        var events = new List<SimEvent> { new(30, SimEventType.BreakCable, "Cable1") }; // to satisfy run
         Timeline = Simulator.Run(Blueprint, events, 168);
 
         var f = Timeline.Frames[0];
@@ -102,7 +116,6 @@ public partial class MainViewModel : ObservableObject
     {
         IsLiveMapMode = mode == "LiveMap";
     }
-    
 
     [RelayCommand]
     public void SaveMap()
@@ -110,11 +123,13 @@ public partial class MainViewModel : ObservableObject
         if (Blueprint is null) return;
         XmlMapLoader.Save(Blueprint, MapPaths.UserMap);
     }
+
     [RelayCommand]
     public void ResetMap()
     {
         Pause();
-        SelectedNode = null;         
+        SelectedNode = null;
+        SelectedCable = null;
 
         try { Blueprint = XmlMapLoader.Load(MapPaths.LoadPath); }
         catch (Exception ex)
@@ -125,7 +140,7 @@ public partial class MainViewModel : ObservableObject
 
         CurrentHour = 0;
         SecondsIntoHour = 0;
-        RunSimulation();             
+        RunSimulation();
     }
 
     // Time 
@@ -198,16 +213,38 @@ public partial class MainViewModel : ObservableObject
         SecondsIntoHour = t;
     }
 
-    partial void OnSelectedNodeChanged(MapNode? value) => RefreshSelectedState();
     partial void OnCurrentHourChanged(int value) => RefreshSelectedState();
     partial void OnTimelineChanged(SimulationTimeline? value) => RefreshSelectedState();
+
+    partial void OnSelectedNodeChanged(MapNode? value)
+    {
+        if (value != null) SelectedCable = null;
+        RefreshSelectedState();
+    }
+
+    partial void OnSelectedCableChanged(GridCable? value)
+    {
+        if (value != null) SelectedNode = null;
+        RefreshSelectedState();
+    }
 
     void RefreshSelectedState()
     {
         SelectedState = null;
-        if (SelectedNode == null || Timeline == null || Timeline.Frames.Count == 0) return;
+        SelectedCableState = null;
+        if (Timeline == null || Timeline.Frames.Count == 0) return;
         int h = Math.Clamp(CurrentHour, 0, Timeline.Frames.Count - 1);
-        if (Timeline.Frames[h].NodeStates.TryGetValue(SelectedNode.Id, out var s))
+
+        if (SelectedNode != null && Timeline.Frames[h].NodeStates.TryGetValue(SelectedNode.Id, out var s))
             SelectedState = s;
+        if (SelectedCable != null && Timeline.Frames[h].CableStates.TryGetValue(SelectedCable.Id, out var cs))
+            SelectedCableState = cs;
+    }
+    private void OnEditorBlueprintChanged()
+    {
+        if (Blueprint is null) return;
+        RunSimulation();
+        OnPropertyChanged(nameof(Blueprint));
+        RedrawRequested?.Invoke(this, EventArgs.Empty);
     }
 }

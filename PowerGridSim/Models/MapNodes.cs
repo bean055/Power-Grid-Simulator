@@ -1,5 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Security.Cryptography.X509Certificates;
 using System.Xml.Serialization;
 
 namespace PowerGridSim.Models
@@ -196,5 +199,41 @@ namespace PowerGridSim.Models
             if (BaseMVA <= 0) errors.Add("BaseMVA must be positive");
             return errors;
         }
+
+        public enum NewNodeType
+        {
+            PowerPlant, AlternativeGeneration, HVDC_Link,
+            TransmissionSubstation, GridSupplyPoint, DistributionSubstation,
+            IndustrialConsumer, CommercialConsumer, ResidentialConsumer
+        }
+        public static class NodeCreation
+        {
+            public static MapNode Create(NewNodeType type, string? name, double x, double y)
+            {
+                MapNode node = type switch
+                {
+                    NewNodeType.PowerPlant => new GeneratorNode { GeneratorType = GeneratorType.PowerPlant },
+                    NewNodeType.AlternativeGeneration => new GeneratorNode { GeneratorType = GeneratorType.AlternativeGeneration },
+                    NewNodeType.HVDC_Link => new GeneratorNode { GeneratorType = GeneratorType.HVDC_Link },
+                    NewNodeType.TransmissionSubstation => new SubstationNode { SubstationType = SubstationType.TransmissionSubstation },
+                    NewNodeType.GridSupplyPoint => new SubstationNode { SubstationType = SubstationType.GridSupplyPoint },
+                    NewNodeType.DistributionSubstation => new SubstationNode { SubstationType = SubstationType.DistributionSubstation },
+                    NewNodeType.IndustrialConsumer => new ConsumerNode { ConsumerType = ConsumerType.Industrial },
+                    NewNodeType.CommercialConsumer => new ConsumerNode { ConsumerType = ConsumerType.Commercial },
+                    NewNodeType.ResidentialConsumer => new ConsumerNode { ConsumerType = ConsumerType.Residential },
+
+                    _ => throw new ArgumentOutOfRangeException(nameof(type), type, $"Unknown node type {type}")
+                };
+
+                return Complete(node, type, name, x, y);
+            }
+        }
+
+        static MapNode Complete(MapNode n, NewNodeType type, string? name, double x, double y)
+            {
+                n.Name = string.IsNullOrWhiteSpace(name) ? type.ToString() : name;
+                n.X = x; n.Y=y;
+                return n;
+                }
+        }
     }
-}
