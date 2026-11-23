@@ -77,6 +77,18 @@
             <Setter Property="Foreground" Value="#E0E4E8"/>
             <Setter Property="Padding" Value="8,6"/>
         </Style><!--DROPDOWN -->
+        <Style Selector="TextBlock.MetricLabel">
+            <Setter Property="Foreground" Value="#8A8A8A"/>
+            <Setter Property="FontFamily" Value="Consolas, Courier New, monospace"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="0,0,0,10"/>
+        </Style>
+        <Style Selector="TextBlock.MetricValue">
+            <Setter Property="Foreground" Value="#396282"/>
+            <Setter Property="FontFamily" Value="Consolas, Courier New, monospace"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="0,2,0,10"/>
+        </Style>
 
     </Window.Styles>
 
@@ -110,138 +122,136 @@
 
             <Grid Grid.Row="1">
 
-                <!-- map page -->
-                <Grid IsVisible="{Binding IsLiveMapMode}" RowDefinitions="*,Auto">
+        <!-- MAP PAGE -->
+        <Grid IsVisible="{Binding IsLiveMapMode}" RowDefinitions="*,Auto">
 
-                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-                        <Border Grid.Column="0" BorderBrush="LightGray" BorderThickness="0,0,1,0">
-                            <v:MapViewpoint Blueprint="{Binding Blueprint}"
-                                            SelectedNode="{Binding SelectedNode, Mode=TwoWay}"
-                                            SelectedCable="{Binding SelectedCable, Mode=TwoWay}"/>
-                        </Border>
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
 
-                    <Panel Grid.Column="1" Background="#0C0F11" MinWidth="250">
-                    <StackPanel Margin="10" Spacing="6">
-                        <TextBlock Text="Inspector" FontWeight="Bold" FontSize="16" 
-                                   FontFamily="Consolas, Courier New, monospace" Foreground="#888888"/>
+                <Border Grid.Column="0" BorderBrush="LightGray" BorderThickness="0,0,1,0">
+                    <v:MapViewpoint Blueprint="{Binding Blueprint}"
+                                    SelectedNode="{Binding SelectedNode, Mode=TwoWay}"
+                                    SelectedCable="{Binding SelectedCable, Mode=TwoWay}"/>
+                </Border>
 
-                        <TextBlock Text="[Click a node to inspect it]" Foreground="#888888"
-                                   IsVisible="{Binding HasNoSelection}"/>
+                <!-- INSPECTOR -->
+                <DockPanel Grid.Column="1" Background="#0C0F11" MinWidth="250" LastChildFill="True">
 
-                        <StackPanel Spacing="6" IsVisible="{Binding HasSelection}">
-                            <TextBlock Text="{Binding SelectedNode.Name}" Classes="Inspectorh1"/>
-                            <TextBlock Text="{Binding SelectedTypeText}" Foreground="#9AA0B8"/>
-                            <TextBlock Text="{Binding SelectedNode.Id, StringFormat='ID: {0}'}" Foreground="#9AA0B8"/>
-            
-                            <Separator Margin="0,4"/>
+                    <TextBlock DockPanel.Dock="Top" Margin="10,10,10,0"
+                               Text="Inspector" FontWeight="Bold" FontSize="16"
+                               FontFamily="Consolas, Courier New, monospace" Foreground="#888888"/>
 
-            
-                    <Grid ColumnDefinitions="Auto, *" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
-                
-                        <!--metrics -->
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Rating:" Classes="MetricLabel"/>
-                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedNode.Rating.NominalMVA, StringFormat='{}{0:F0} MVA'}" Classes="MetricValue"/>
+                    <Button DockPanel.Dock="Bottom"
+                            Margin="10"
+                            Content="Remove Selected"
+                            Background="#8B2E2E"
+                            HorizontalAlignment="Stretch"
+                            Command="{Binding RemoveSelection}"
+                            IsVisible="{Binding !HasNoSelection}"/>
 
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Nominal KV:" Classes="MetricLabel"/>
-                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedNode.EffectiveKV, StringFormat='{}{0:F0} kV'}" Classes="MetricValue"/>
+                    <ScrollViewer>
+                        <StackPanel Margin="10" Spacing="6">
 
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Active:" Classes="MetricLabel"/>
-                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedState.ActivePowerMW, StringFormat='{}{0:F1} MW'}" Classes="MetricValue"/>
+                            <TextBlock Text="[Click a node or cable to inspect it]" Foreground="#888888"
+                                       IsVisible="{Binding HasNoSelection}"/>
 
-                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Reactive:" Classes="MetricLabel"/>
-                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedState.ReactivePowerMvar, StringFormat='{}{0:F1} Mvar'}" Classes="MetricValue"/>
+                            <!-- NODE -->
+                            <StackPanel Spacing="6" IsVisible="{Binding HasSelection}">
+                                <TextBlock Text="{Binding SelectedNode.Name}" Classes="Inspectorh1" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding SelectedTypeText}" Foreground="#9AA0B8"/>
+                                <TextBlock Text="{Binding SelectedNode.Id, StringFormat='ID: {0}'}" Foreground="#9AA0B8"/>
 
-                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Voltage:" Classes="MetricLabel"/>
-                        <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                            <TextBlock Text="{Binding SelectedState.VoltagePu, StringFormat='{}{0:F3} pu'}" Classes="MetricValue"/>
-                            <TextBlock Text="{Binding SelectedState.VoltageKV, StringFormat='({0:F1} kV)'}" Classes="MetricValue"/>
+                                <Separator Margin="0,4"/>
+
+                                <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Rating:" Classes="MetricLabel"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedNode.Rating.NominalMVA, StringFormat='{}{0:F0} MVA'}" Classes="MetricValue"/>
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Nominal KV:" Classes="MetricLabel"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedNode.EffectiveKV, StringFormat='{}{0:F0} kV'}" Classes="MetricValue"/>
+
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Active:" Classes="MetricLabel"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedState.ActivePowerMW, StringFormat='{}{0:F1} MW'}" Classes="MetricValue"/>
+
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Reactive:" Classes="MetricLabel"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedState.ReactivePowerMvar, StringFormat='{}{0:F1} Mvar'}" Classes="MetricValue"/>
+
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Voltage:" Classes="MetricLabel"/>
+                                    <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                                        <TextBlock Text="{Binding SelectedState.VoltagePu, StringFormat='{}{0:F3} pu'}" Classes="MetricValue"/>
+                                        <TextBlock Text="{Binding SelectedState.VoltageKV, StringFormat='({0:F1} kV)'}" Classes="MetricValue"/>
+                                    </StackPanel>
+
+                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Angle:" Classes="MetricLabel"/>
+                                    <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding SelectedState.VoltagePhaseAngle, StringFormat='{}{0:F2}°'}" Classes="MetricValue"/>
+
+                                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Status:" Classes="MetricLabel"/>
+                                    <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding SelectedState.IsBlackedOut, StringFormat='Blacked out: {0}'}" Classes="MetricValue"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <!-- CABLE -->
+                            <StackPanel Spacing="6" IsVisible="{Binding HasCableSelection}">
+                                <TextBlock Text="{Binding SelectedCable.Name}" Classes="Inspectorh1" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding SelectedCableTypeText}" Foreground="#9AA0B8"/>
+                                <TextBlock Text="{Binding SelectedCable.Id, StringFormat='ID: {0}'}" Foreground="#9AA0B8"/>
+                                <TextBlock Text="{Binding SelectedCableRoute}" Foreground="#9AA0B8" FontSize="10" TextWrapping="Wrap"/>
+
+                                <Separator Margin="0,4"/>
+
+                                <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Rating:" Classes="MetricLabel"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedCable.Rating.ThermalLimitMVA, StringFormat='{}{0:F0} MVA'}" Classes="MetricValue"/>
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Active:" Classes="MetricLabel"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedCableState.CurrentFlowMW, StringFormat='{}{0:F1} MW'}" Classes="MetricValue"/>
+
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Reactive:" Classes="MetricLabel"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedCableState.ReactiveFlowMvar, StringFormat='{}{0:F1} Mvar'}" Classes="MetricValue"/>
+
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Apparent:" Classes="MetricLabel"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedCableState.ApparentMVA, StringFormat='{}{0:F1} MVA'}" Classes="MetricValue"/>
+
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Load:" Classes="MetricLabel"/>
+                                    <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding SelectedCableState.LoadPercentage, StringFormat='{}{0:F0}%'}" Classes="MetricValue"/>
+
+                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Losses:" Classes="MetricLabel"/>
+                                    <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding SelectedCableState.LossMW, StringFormat='{}{0:F2} MW'}" Classes="MetricValue"/>
+
+                                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Status:" Classes="MetricLabel"/>
+                                    <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding SelectedCableState.IsBroken, StringFormat='Broken: {0}'}" Classes="MetricValue"/>
+                                </Grid>
+                            </StackPanel>
+
                         </StackPanel>
-                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Angle:" Classes="MetricLabel"/>
-                        <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding SelectedState.VoltagePhaseAngle, StringFormat='{}{0:F2}°'}" Classes="MetricValue"/>
+                    </ScrollViewer>
+                </DockPanel>
+            </Grid>
 
-                        <!--  status -->
-                        <TextBlock Grid.Row="6" Grid.Column="0" Text="Status:" Classes="MetricLabel"/>
-                        <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding SelectedState.IsBlackedOut, StringFormat='Blacked out: {0}'}" Classes="MetricValue"/>
-
-                    </Grid>
-                    </StackPanel>
-                    <StackPanel Spacing="6" IsVisible="{Binding HasCableSelection}">
-                        <TextBlock Text="{Binding SelectedCable.Name}" Classes="Inspectorh1" TextWrapping="Wrap"/>
-                        <TextBlock Text="{Binding SelectedCableTypeText}" Foreground="#9AA0B8"/>
-                        <TextBlock Text="{Binding SelectedCable.Id, StringFormat='ID: {0}'}" Foreground="#9AA0B8"/>
-                        <TextBlock Text="{Binding SelectedCableRoute}" Foreground="#9AA0B8" FontSize="10" TextWrapping="Wrap"/>
-
-                        <Separator Margin="0,4"/>
-
-                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Rating:" Classes="MetricLabel"/>
-                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedCable.Rating.ThermalLimitMVA, StringFormat='{}{0:F0} MVA'}" Classes="MetricValue"/>
-
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Active:" Classes="MetricLabel"/>
-                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedCableState.CurrentFlowMW, StringFormat='{}{0:F1} MW'}" Classes="MetricValue"/>
-
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Reactive:" Classes="MetricLabel"/>
-                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedCableState.ReactiveFlowMvar, StringFormat='{}{0:F1} Mvar'}" Classes="MetricValue"/>
-
-                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Apparent:" Classes="MetricLabel"/>
-                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedCableState.ApparentMVA, StringFormat='{}{0:F1} MVA'}" Classes="MetricValue"/>
-
-                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Load:" Classes="MetricLabel"/>
-                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding SelectedCableState.LoadPercentage, StringFormat='{}{0:F0}%'}" Classes="MetricValue"/>
-
-                            <TextBlock Grid.Row="5" Grid.Column="0" Text="Losses:" Classes="MetricLabel"/>
-                            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding SelectedCableState.LossMW, StringFormat='{}{0:F2} MW'}" Classes="MetricValue"/>
-
-                            <TextBlock Grid.Row="6" Grid.Column="0" Text="Status:" Classes="MetricLabel"/>
-                            <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding SelectedCableState.IsBroken, StringFormat='Broken: {0}'}" Classes="MetricValue"/>
-                        </Grid>
-                    </StackPanel>              
-                    </StackPanel>
-                </Panel>
-                </Grid>
+            <!-- BOTTOM BAR -->
             <Border Grid.Row="1" Background="#101416" Padding="16,10"
                     BorderBrush="White" BorderThickness="0,2,0,0">
 
                 <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto">
 
                     <StackPanel Grid.Row="0" Grid.Column="0" Spacing="2">
-                            <TextBlock Text="SIMULATION TIME"
-                                       Foreground="#888888"
-                                       FontSize="16"
-                                       FontFamily="Consolas, monospace"
-                                       FontWeight="Bold"/>
-
-                            <TextBlock Text="{Binding ClockText}"
-                                       Foreground="White"
-                                       FontSize="12"
-                                       Opacity="0.5"
-                                       FontFamily="Consolas, monospace"
-                                       FontWeight="SemiBold"/>             
-
-                    </StackPanel>
-                    <StackPanel Grid.Row="0" Grid.Column="1"
-                                Orientation="Horizontal"
-                                Spacing="4">
-                    <Button 
-                            Content="Save Map"
-                            Classes="Btn-Grid"
-                            Command="{Binding SaveMap}"/>
-                    <Button 
-                            Content="Reset Map"
-                            Classes="Btn-Grid"
-                            Command="{Binding ResetMap}"/>
+                        <TextBlock Text="SIMULATION TIME"
+                                   Foreground="#888888" FontSize="16"
+                                   FontFamily="Consolas, monospace" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding ClockText}"
+                                   Foreground="White" FontSize="12" Opacity="0.5"
+                                   FontFamily="Consolas, monospace" FontWeight="SemiBold"/>
                     </StackPanel>
 
+                    <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                        <Button Content="Save Map" Classes="Btn-Grid" Command="{Binding SaveMap}"/>
+                        <Button Content="Reset Map" Classes="Btn-Grid" Command="{Binding ResetMap}"/>
+                    </StackPanel>
 
                     <StackPanel Grid.Row="2" Grid.Column="0"
-                                Orientation="Horizontal"
-                                VerticalAlignment="Center"
-                                Spacing="12">
+                                Orientation="Horizontal" VerticalAlignment="Center" Spacing="12">
 
-                        <Button Name="BtnStepBack"
-                                Classes="Btn-Time"
-                                Command="{Binding StepBack}"
-                                ToolTip.Tip="Previous hour">
+                        <Button Name="BtnStepBack" Classes="Btn-Time"
+                                Command="{Binding StepBack}" ToolTip.Tip="Previous hour">
                             <Image Source="/Assets/Images/TimeSkip-icon.png">
                                 <Image.RenderTransform>
                                     <RotateTransform Angle="180"/>
@@ -249,37 +259,27 @@
                             </Image>
                         </Button>
 
-                        <Button Name="BtnPause" Classes="Btn-Time" Command="{Binding TogglePlay}" ToolTip.Tip="Play / Pause">
+                        <Button Name="BtnPause" Classes="Btn-Time"
+                                Command="{Binding TogglePlay}" ToolTip.Tip="Play / Pause">
                             <Panel>
-                                <Image Source="/Assets/Images/TimePlay-icon.png" 
-                                       IsVisible="{Binding !IsPlaying}"/>
-        
-                                <Image Source="/Assets/Images/TimePause-icon.png" 
-                                       IsVisible="{Binding IsPlaying}"/>
+                                <Image Source="/Assets/Images/TimePlay-icon.png" IsVisible="{Binding !IsPlaying}"/>
+                                <Image Source="/Assets/Images/TimePause-icon.png" IsVisible="{Binding IsPlaying}"/>
                             </Panel>
                         </Button>
 
-                        <Button Name="BtnStepFwd"
-                                Classes="Btn-Time"
-                                Command="{Binding StepForward}"
-                                ToolTip.Tip="Next hour">
+                        <Button Name="BtnStepFwd" Classes="Btn-Time"
+                                Command="{Binding StepForward}" ToolTip.Tip="Next hour">
                             <Image Source="/Assets/Images/TimeSkip-icon.png"/>
                         </Button>
-
                     </StackPanel>
-                    <StackPanel Grid.Row="2" Grid.Column="1" 
-                                Orientation="Horizontal"
-                                Spacing="4">
-                        <Button Content="Add Node"
-                                Classes="Btn-Grid"
-                                Command="{Binding Editor.OpenPopup}">
+
+                    <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                        <Button Content="Add Node" Classes="Btn-Grid" Command="{Binding Editor.OpenPopup}">
                             <Button.CommandParameter>
                                 <vm:EditMode>Node</vm:EditMode>
                             </Button.CommandParameter>
                         </Button>
-                        <Button Content="Add Cable"
-                                Classes="Btn-Grid"
-                                Command="{Binding Editor.OpenPopup}">
+                        <Button Content="Add Cable" Classes="Btn-Grid" Command="{Binding Editor.OpenPopup}">
                             <Button.CommandParameter>
                                 <vm:EditMode>Cable</vm:EditMode>
                             </Button.CommandParameter>
@@ -287,13 +287,13 @@
                     </StackPanel>
                 </Grid>
             </Border>
-            </Grid>
+        </Grid>
 
-         <!-- Analytics page (later) -->
+        <!-- ANALYTICS PAGE (later) -->
         <TextBlock Text="WIP"
-                    Foreground="White" FontSize="24"
-                    HorizontalAlignment="Center" VerticalAlignment="Center"
-                    IsVisible="{Binding IsAnalyticsMode}"/>
+                   Foreground="White" FontSize="24"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                   IsVisible="{Binding IsAnalyticsMode}"/>
         </Grid>
 
         <!--ADD POPUP-->

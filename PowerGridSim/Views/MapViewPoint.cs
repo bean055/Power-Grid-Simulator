@@ -301,13 +301,24 @@ public class MapViewpoint : Control
                     var fromNode = Blueprint.Nodes.Find(n => n.Id == cable.FromNodeId);
                     var toNode = Blueprint.Nodes.Find(n => n.Id == cable.ToNodeId);
                     if (fromNode == null || toNode == null) continue;
+                    if (cable.Type == NodeCableType.TransmissionLine)
+                    {
+                        IPen pen =
+                            cable == SelectedCable ? new Pen(Brushes.Yellow, 4 / _zoom) :
+                            cable == _hoverCable ? new Pen(new SolidColorBrush(Color.Parse("#7F8110")), 3 / _zoom) :
+                                                     new Pen(new SolidColorBrush(Color.Parse("#7A7B41")), 2 / _zoom);
+                        ctx.DrawLine(pen, new Point(fromNode.X, fromNode.Y), new Point(toNode.X, toNode.Y));
+                    }
+                    else
+                    {
+                        IPen pen =
+                            cable == SelectedCable ? new Pen(Brushes.Yellow, 4 / _zoom) :
+                            cable == _hoverCable ? new Pen(new SolidColorBrush(Color.Parse("#82CBAA")), 3 / _zoom) :
+                                                     new Pen(new SolidColorBrush(Color.Parse("#7BA08F")), 2 / _zoom);
+                        ctx.DrawLine(pen, new Point(fromNode.X, fromNode.Y), new Point(toNode.X, toNode.Y));
+                    }
 
-                    IPen pen =
-                        cable == SelectedCable ? new Pen(Brushes.Yellow, 4 / _zoom) :
-                        cable == _hoverCable ? new Pen(Brushes.LightGray, 3 / _zoom) :
-                                                 new Pen(Brushes.Gray, 2 / _zoom);
-
-                    ctx.DrawLine(pen, new Point(fromNode.X, fromNode.Y), new Point(toNode.X, toNode.Y));
+                        
                 }
             }
             // NODES
@@ -324,15 +335,34 @@ public class MapViewpoint : Control
                     ctx.DrawRectangle(
                         backgroundBrush,
                         new Pen(Brushes.White, 1),
-                        new Rect(n.X - 10, n.Y - 10, 20, 20)
+                        new Rect(n.X - 20, n.Y - 20, 40, 40)
                     );
                     var icon = GetIcon(GetNodeIconName(n));
-                    if (icon != null) ctx.DrawImage(icon, new Rect(n.X - 15, n.Y - 15, 30, 30));
+                    if (icon != null)
+                    {
+                        ctx.DrawImage(icon, new Rect(n.X - 17, n.Y - 17, 35, 35));
+                    }
 
+                    if (!string.IsNullOrEmpty(n.Name))
+                    {
+                        var nodeText = new FormattedText(
+                            n.Name,
+                            System.Globalization.CultureInfo.CurrentCulture,
+                            FlowDirection.LeftToRight,
+                            typeface,
+                            10,
+                            Brushes.LightGray
+                        );
+                        var textPosition = new Point(
+                            n.X - (nodeText.Width / 2),
+                            n.Y + 24
+                        );
+                        ctx.DrawText(nodeText, textPosition);
+                    }
                 }
                 if (SelectedNode != null)
                             ctx.DrawEllipse(null, new Pen(Brushes.Yellow, 2 / _zoom),
-                                            new Point(SelectedNode.X, SelectedNode.Y), 22, 22);
+                                            new Point(SelectedNode.X, SelectedNode.Y), 42, 42);
         }
         
     }

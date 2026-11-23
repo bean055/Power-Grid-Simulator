@@ -118,6 +118,26 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
+    public void RemoveSelection()
+    {
+        if(SelectedNode is { } node)
+    {
+            Blueprint.Cables.RemoveAll(c => c.FromNodeId == node.Id || c.ToNodeId == node.Id);
+            Blueprint.Nodes.Remove(node);
+            SelectedNode = null;
+        }
+    else if (SelectedCable is { } cable)
+        {
+            Blueprint.Cables.Remove(cable);
+            SelectedCable = null;
+        }
+        else return;
+
+        Editor.RefreshAvailableNodes();   
+        OnEditorBlueprintChanged();      
+    }
+
+    [RelayCommand]
     public void SaveMap()
     {
         if (Blueprint is null) return;
