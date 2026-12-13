@@ -13,13 +13,26 @@ namespace PowerGridSim.ViewModels;
 
 public partial class MainViewModel : ObservableObject
 {
-    public const double SecondsPerHour = 3.0;
+    public const double SecondsPerHour = 2.0;
 
     private readonly DispatcherTimer _timer;
     private long _lastTickTimestamp;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StartDayOfYear))]
     private PowerGridBlueprint? _blueprint;
+    public int StartDayOfYear
+    {
+        get => Blueprint?.StartDayOfYear ?? 1;
+        set{
+            int day = Math.Clamp(value, 1, 365);
+            if (Blueprint is null || Blueprint.StartDayOfYear == day) return;
+            Blueprint.StartDayOfYear = day;
+            OnPropertyChanged();
+            RunSimulation();
+            RedrawRequested?.Invoke(this, EventArgs.Empty);
+        }
+    }
     public BlueprintEditor Editor { get; }
     public event EventHandler? RedrawRequested;
 
@@ -103,7 +116,7 @@ public partial class MainViewModel : ObservableObject
     {
         if (Blueprint == null) return;
 
-        var events = new List<SimEvent> { new(30, SimEventType.BreakCable, "Cable1") }; // to satisfy run
+        var events = new List<SimEvent> { new(30, SimEventType.BreakCable, "Cable1") }; 
         Timeline = Simulator.Run(Blueprint, events, 168);
 
         var f = Timeline.Frames[0];

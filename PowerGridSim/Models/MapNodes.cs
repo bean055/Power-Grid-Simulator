@@ -11,19 +11,9 @@ namespace PowerGridSim.Models
     public enum SubstationType { TransmissionSubstation, GridSupplyPoint, DistributionSubstation }
     public enum ConsumerType { Industrial, Commercial, Residential }
     public enum NodeCableType { TransmissionLine, DistributionLine }
+    public enum NodeCableConstruction { Overground, Underground, SubSea}
 
     public enum BusType { PQ, PV, Slack }
-
-    internal static class LoadProfiles
-    {
-        public static readonly double[] Solar = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.1, 0.3, 0.6, 0.8, 1.0, 1.0, 0.9, 0.7, 0.4, 0.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
-        public static readonly double[] Wind = { 0.6, 0.6, 0.7, 0.7, 0.8, 0.8, 0.7, 0.6, 0.5, 0.5, 0.6, 0.7, 0.8, 0.8, 0.7, 0.6, 0.6, 0.7, 0.8, 0.9, 0.8, 0.7, 0.6, 0.6 };
-        public static readonly double[] Industrial = { 0.3, 0.3, 0.3, 0.4, 0.5, 0.7, 0.9, 1.0, 1.0, 1.0, 1.0, 1.0, 0.9, 0.9, 0.9, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.3, 0.3 };
-        public static readonly double[] Commercial = { 0.1, 0.1, 0.1, 0.1, 0.2, 0.4, 0.7, 0.9, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.9, 0.8, 0.7, 0.6, 0.4, 0.3, 0.2, 0.1, 0.1, 0.1 };
-        public static readonly double[] Residential = { 0.2, 0.15, 0.15, 0.15, 0.2, 0.3, 0.5, 0.6, 0.5, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.5, 0.7, 0.9, 1.0, 0.9, 0.7, 0.5, 0.3, 0.2 };
-
-        public static double At(double[] profile, int hour) => profile[((hour % 24) + 24) % 24];
-    }
 
     public class PowerRating
     {
@@ -149,6 +139,8 @@ namespace PowerGridSim.Models
         [XmlAttribute] public string ToNodeId { get; set; } = string.Empty;
         [XmlAttribute] public double LengthKm { get; set; }
         [XmlAttribute] public double RepairHours { get; set; }
+        [XmlAttribute] public double AgeYears { get; set; }
+        [XmlAttribute] public NodeCableConstruction Construction { get; set; }
 
         [XmlIgnore] public double ResistancePu { get; set; }
         [XmlIgnore] public double ReactancePu { get; set; }
@@ -162,6 +154,10 @@ namespace PowerGridSim.Models
     public class PowerGridBlueprint
     {
         [XmlAttribute] public string TownName { get; set; } = "Default Town";
+        [XmlAttribute] public int StartDayOfYear { get; set; } = 1;
+        [XmlAttribute] public double BaselineTemp { get; set; } = 11.0;
+        [XmlAttribute] public double SeasonalRange { get; set; } = 6;
+        [XmlAttribute] public double dailyChange { get; set; } = 3;
         [XmlAttribute] public double BaseMVA { get; set; } = 100;
         [XmlAttribute] public double MinVoltagePu { get; set; } = 0.95;
         [XmlAttribute] public double MaxVoltagePu { get; set; } = 1.05;

@@ -198,7 +198,7 @@
 
                                 <Separator Margin="0,4"/>
 
-                                <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                                <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
                                     <TextBlock Grid.Row="0" Grid.Column="0" Text="Rating:" Classes="MetricLabel"/>
                                     <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedCable.Rating.ThermalLimitMVA, StringFormat='{}{0:F0} MVA'}" Classes="MetricValue"/>
 
@@ -217,8 +217,11 @@
                                     <TextBlock Grid.Row="5" Grid.Column="0" Text="Losses:" Classes="MetricLabel"/>
                                     <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding SelectedCableState.LossMW, StringFormat='{}{0:F2} MW'}" Classes="MetricValue"/>
 
-                                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Status:" Classes="MetricLabel"/>
-                                    <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding SelectedCableState.IsBroken, StringFormat='Broken: {0}'}" Classes="MetricValue"/>
+                                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Temperature:" Classes="MetricLabel"/>
+                                    <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding SelectedCableState.ConductorC, StringFormat='{}{0:F2} C'}" Classes="MetricValue"/>
+
+                                    <TextBlock Grid.Row="7" Grid.Column="0" Text="Status:" Classes="MetricLabel"/>
+                                    <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding SelectedCableState.IsBroken, StringFormat='Broken: {0}'}" Classes="MetricValue"/>
                                 </Grid>
                             </StackPanel>
 

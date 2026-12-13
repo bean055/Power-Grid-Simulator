@@ -25,12 +25,17 @@ namespace PowerGridSim.Models
             public double LoadPercentage { get; set; }       // ApparentMVA / ThermalLimitMVA * 100
             public double LossMW { get; set; }
             public bool IsBroken { get; set; }
+            public double ConductorC { get; set; }
+            public double AmbientC { get; set; }
         }
 
         public class SimFrame
         {
             public int TotalHours { get; set; }
             public string TimeLabel { get; set; } = string.Empty;
+
+            public double DerivedTemp { get; set; }
+            public double TrueTemp { get; set; }
 
             public double TotalGenerationMW { get; set; }
             public double TotalDemandMW { get; set; }

@@ -1,32 +1,29 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<PowerGridBlueprint xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" TownName="SimTown">
-
+﻿<PowerGridBlueprint xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
+					TownName="The Town" StartDayOfYear="1"
+					BaseMVA="100" MinVoltagePu="0.95" MaxVoltagePu="1.05" >
 	<Nodes>
-		<!-- Power Plant Node -->
-		<MapNode xsi:type="GeneratorNode" Id="Genr-PowerPlant1" Name="Main Plant" X="500" Y="300" NominalKV="400" GeneratorType="PowerPlant" VoltageSetpointPu="1.02">
-			<Rating NominalMW="200" ThermalLimitMW="200" EmergencyLimitMW="230" />
+		<MapNode xsi:type="GeneratorNode" Id="Genr-PowerPlant1" Name="Main Plant" X="4459" Y="1470" NominalKV="400" GeneratorType="PowerPlant" VoltageSetpointPu="1.02" MinMvar="0" MaxMvar="0">
+			<Rating NominalMW="200" ThermalLimitMW="200" EmergencyLimitMW="230"/>
 		</MapNode>
-
-		<!-- Transmission Substation -->
-		<MapNode xsi:type="SubstationNode" Id="SbStn-TransmissionSubstation1" Name="Substation Alpha" X="800" Y="640" NominalKV="400" SubstationType="TransmissionSubstation">
-			<Rating NominalMW="150" ThermalLimitMW="150" EmergencyLimitMW="175" />
+		<MapNode xsi:type="SubstationNode" Id="SbStn-TransmissionSubstation1" Name="Substation Alpha" X="3820" Y="2361" NominalKV="400" SubstationType="TransmissionSubstation" PrimaryKV="0" SecondaryKV="0">
+			<Rating NominalMW="150" ThermalLimitMW="150" EmergencyLimitMW="175"/>
 		</MapNode>
-
-		<!-- Consumer -->
-		<MapNode xsi:type="ConsumerNode" Id="Cons-Industrial1" Name="Downtown Industrial" X="750" Y="1000" NominalKV="132" ConsumerType="Industrial" PowerFactor="0.90">
-			<Rating NominalMW="80" ThermalLimitMW="80" EmergencyLimitMW="95" />
+		<MapNode xsi:type="ConsumerNode" Id="Cons-Industrial1" Name="Downtown Industrial" X="4658" Y="2760" NominalKV="132" ConsumerType="Industrial" PowerFactor="0.9">
+			<Rating NominalMW="80" ThermalLimitMW="80" EmergencyLimitMW="95"/>
+		</MapNode>
+		<MapNode xsi:type="ConsumerNode" Id="Cons-Commercial-1" Name="Cons-Commercial-1" X="4873" Y="2530" NominalKV="0" ConsumerType="Commercial" PowerFactor="0.95">
+			<Rating NominalMW="300" ThermalLimitMW="300" EmergencyLimitMW="345"/>
 		</MapNode>
 	</Nodes>
-
 	<Cables>
-		<!-- Cable 1: Generator to Substation -->
-		<GridCable Id="Cable1" Name="Line 1-2" Type="TransmissionLine" FromNodeId="Genr-PowerPlant1" ToNodeId="SbStn-TransmissionSubstation1" LengthKm="5.0">
-			<Rating NominalMW="150" ThermalLimitMW="150" EmergencyLimitMW="180" />
+		<GridCable Id="Cable1" Name="Line 1-2" Type="TransmissionLine" AgeYears="20" Construction="Overground" FromNodeId="Genr-PowerPlant1" ToNodeId="SbStn-TransmissionSubstation1" LengthKm="5" RepairHours="0">
+			<Rating NominalMW="150" ThermalLimitMW="150" EmergencyLimitMW="180"/>
 		</GridCable>
-
-		<!-- Cable 2: Substation to Consumer -->
-		<GridCable Id="Cable2" Name="Line 2-3" Type="TransmissionLine" FromNodeId="SbStn-TransmissionSubstation1" ToNodeId="Cons-Industrial1" LengthKm="7.5">
-			<Rating NominalMW="100" ThermalLimitMW="100" EmergencyLimitMW="120" />
+		<GridCable Id="Cable3" Name="Cable3" Type="DistributionLine" AgeYears="50" Construction="Underground" FromNodeId="SbStn-TransmissionSubstation1" ToNodeId="Cons-Commercial-1" LengthKm="0" RepairHours="4">
+			<Rating NominalMW="300" ThermalLimitMW="300" EmergencyLimitMW="345"/>
+		</GridCable>
+		<GridCable Id="Cable2" Name="Cable2" Type="DistributionLine" AgeYears="50" Construction="Underground" FromNodeId="SbStn-TransmissionSubstation1" ToNodeId="Cons-Industrial1" LengthKm="0" RepairHours="4">
+			<Rating NominalMW="300" ThermalLimitMW="300" EmergencyLimitMW="345"/>
 		</GridCable>
 	</Cables>
 </PowerGridBlueprint>

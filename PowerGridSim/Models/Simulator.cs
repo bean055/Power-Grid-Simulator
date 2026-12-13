@@ -1,23 +1,33 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using static PowerGridSim.Models.Record;
 
 namespace PowerGridSim.Models
 {
     public static class Simulator
     {
-        public static SimulationTimeline Run(PowerGridBlueprint bp, IEnumerable<SimEvent> events, int totalHours = 168)
-        {
+        public const int MaxHours = 365 * 24; 
+
+        public static SimulationTimeline Run(PowerGridBlueprint bp, IEnumerable<SimEvent> events, int totalHours)
+        {         
             var timeline = new SimulationTimeline { TownName = bp.TownName };
             var engine = new PowerGridEngine();
 
+            Climate.Reset();
+            double mapAmbient = Climate.AmbientC(bp.StartDayOfYear);
+            var thermalModel = new CableThermals(bp, mapAmbient);
             var eventsByHour = events.GroupBy(e => e.TargetHour).ToDictionary(g => g.Key, g => g.ToList());
             var brokenCables = new HashSet<string>();
             var blackedOut = new HashSet<string>();
 
             for (int h = 0; h < totalHours; h++)
             {
+                mapAmbient = Climate.AmbientC(bp.StartDayOfYear + h / 24);
+                var ambientC = new double[bp.Cables.Count];
+                var conductorC = new double[bp.Cables.Count];
+
                 var time = new SimTime(h);
 
                 if (eventsByHour.TryGetValue(h, out var hourEvents))
@@ -30,9 +40,21 @@ namespace PowerGridSim.Models
                         openCables.Add(c.Id);
 
                 var (p, q) = RequestedInjections(bp, time, blackedOut);
-                var result = engine.Solve(bp, p, q, openCables);
+                var result = engine.Solve(bp, p, q, openCables);          
 
-                timeline.Frames.Add(BuildFrame(bp, time, p, result, brokenCables, blackedOut));
+                for (int i = 0; i < bp.Cables.Count; i++)
+                {
+                    var cable = bp.Cables[i];
+                    double limit = cable.Rating.ThermalLimitMVA;
+                    double load = limit > 0
+                        ? PowerRating.Apparent(result.FlowMW[i], result.FlowMvar[i]) / limit
+                        : 0;
+
+                    ambientC[i] = thermalModel.EffectiveAmbientC(cable, mapAmbient);
+                    conductorC[i] = thermalModel.StepCable(cable, mapAmbient, load);
+                }
+
+                timeline.Frames.Add(BuildFrame(bp, time, p, result, brokenCables, blackedOut, mapAmbient, ambientC, conductorC));
             }
             return timeline;
         }
@@ -86,13 +108,15 @@ namespace PowerGridSim.Models
         }
 
         private static SimFrame BuildFrame(PowerGridBlueprint bp, SimTime time, double[] requestedP,
-            AcResult r, HashSet<string> broken, HashSet<string> blackedOut)
+            AcResult r, HashSet<string> broken, HashSet<string> blackedOut,
+            double mapAmbientC, double[] ambientC, double[] conductorC)
         {
             var frame = new SimFrame
             {
                 TotalHours = time.TotalHours,
                 TimeLabel = time.ToString(),
-                ConnectionCount = r.ConnectionCount
+                ConnectionCount = r.ConnectionCount,
+                DerivedTemp = mapAmbientC
             };
 
             for (int i = 0; i < bp.Nodes.Count; i++)
@@ -139,6 +163,8 @@ namespace PowerGridSim.Models
                     LoadPercentage = cable.Rating.ThermalLimitMVA > 0
                         ? apparent / cable.Rating.ThermalLimitMVA * 100 : 0,
                     LossMW = r.LossMW[i],
+                    ConductorC = conductorC[i],
+                    AmbientC = ambientC[i],
                     IsBroken = broken.Contains(cable.Id)
                 };
             }
