@@ -1,5 +1,5 @@
 ﻿<PowerGridBlueprint xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
-					TownName="The Town" StartDayOfYear="1"
+					TownName="The Town" StartDayOfYear="1" SimDuration="168"
 					BaseMVA="100" MinVoltagePu="0.95" MaxVoltagePu="1.05" >
 	<Nodes>
 		<MapNode xsi:type="GeneratorNode" Id="Genr-PowerPlant1" Name="Main Plant" X="4459" Y="1470" NominalKV="400" GeneratorType="PowerPlant" VoltageSetpointPu="1.02" MinMvar="0" MaxMvar="0">

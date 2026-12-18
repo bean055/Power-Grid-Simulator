@@ -155,6 +155,7 @@ namespace PowerGridSim.Models
     {
         [XmlAttribute] public string TownName { get; set; } = "Default Town";
         [XmlAttribute] public int StartDayOfYear { get; set; } = 1;
+        [XmlAttribute] public int SimDuration { get; set; } = 168;
         [XmlAttribute] public double BaselineTemp { get; set; } = 11.0;
         [XmlAttribute] public double SeasonalRange { get; set; } = 6;
         [XmlAttribute] public double dailyChange { get; set; } = 3;

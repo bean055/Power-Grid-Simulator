@@ -18,21 +18,7 @@ public partial class MainViewModel : ObservableObject
     private readonly DispatcherTimer _timer;
     private long _lastTickTimestamp;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StartDayOfYear))]
-    private PowerGridBlueprint? _blueprint;
-    public int StartDayOfYear
-    {
-        get => Blueprint?.StartDayOfYear ?? 1;
-        set{
-            int day = Math.Clamp(value, 1, 365);
-            if (Blueprint is null || Blueprint.StartDayOfYear == day) return;
-            Blueprint.StartDayOfYear = day;
-            OnPropertyChanged();
-            RunSimulation();
-            RedrawRequested?.Invoke(this, EventArgs.Empty);
-        }
-    }
+    [ObservableProperty] private PowerGridBlueprint? _blueprint;
     public BlueprintEditor Editor { get; }
     public event EventHandler? RedrawRequested;
 
@@ -44,6 +30,15 @@ public partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsAnalyticsMode))]
     private bool _isLiveMapMode = true;
     public bool IsAnalyticsMode => !IsLiveMapMode;
+
+    [ObservableProperty] private bool isConfigOpen;
+    [ObservableProperty] private bool isEditingTownName;
+    [ObservableProperty] private bool isEditingDuration;
+    [ObservableProperty] private bool isChangingStartDay;
+
+    [ObservableProperty] private string _draftTownName = "";
+    [ObservableProperty] private double _draftDuration = 7;
+    [ObservableProperty] private int _draftStartDay = 1;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection), nameof(HasNoSelection), nameof(SelectedTypeText))]
@@ -96,6 +91,8 @@ public partial class MainViewModel : ObservableObject
     {
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
         _timer.Tick += OnTimerTick;
+        Calendar = new StartDayCalendar(() => DraftStartDay, d => DraftStartDay = d, () => (int)DraftDuration);
+
 
         Blueprint = XmlMapLoader.Load(MapPaths.LoadPath);
         Editor = new BlueprintEditor(OnEditorBlueprintChanged);
@@ -117,7 +114,7 @@ public partial class MainViewModel : ObservableObject
         if (Blueprint == null) return;
 
         var events = new List<SimEvent> { new(30, SimEventType.BreakCable, "Cable1") }; 
-        Timeline = Simulator.Run(Blueprint, events, 168);
+        Timeline = Simulator.Run(Blueprint, events, Blueprint.SimDuration*24);
 
         var f = Timeline.Frames[0];
         Debug.WriteLine(
@@ -174,6 +171,60 @@ public partial class MainViewModel : ObservableObject
         CurrentHour = 0;
         SecondsIntoHour = 0;
         RunSimulation();
+    }
+
+    [RelayCommand]
+    private void OpenConfig()
+    {
+        if (Blueprint is null) return;
+        DraftTownName = Blueprint.TownName;
+        DraftDuration = Blueprint.SimDuration;
+        DraftStartDay = Blueprint.StartDayOfYear;
+        Calendar.SyncToStartDay();
+        IsConfigOpen = true;
+    }
+
+    [RelayCommand]
+    private void CloseConfig()
+    {
+        IsConfigOpen = false;
+        IsEditingTownName = IsEditingDuration = IsChangingStartDay = false;
+    }
+
+    [RelayCommand]
+    private void SaveConfig()
+    {
+        if (Blueprint is null) return;
+
+        int duration = (int)Math.Clamp(Math.Round(DraftDuration), 1, 365);
+        int startDay = Math.Clamp(DraftStartDay, 1, 365);
+        bool rerun = duration != Blueprint.SimDuration || startDay != Blueprint.StartDayOfYear;
+
+        if (!string.IsNullOrWhiteSpace(DraftTownName))
+            Blueprint.TownName = DraftTownName.Trim();
+        Blueprint.SimDuration = duration;
+        Blueprint.StartDayOfYear = startDay;
+
+        CloseConfig();
+
+        if (rerun)
+        {
+            Pause();
+            CurrentHour = 0;
+            SecondsIntoHour = 0;
+            RunSimulation();
+            RedrawRequested?.Invoke(this, EventArgs.Empty);
+        }
+    }
+    
+    public StartDayCalendar Calendar { get; }
+   
+    partial void OnDraftStartDayChanged(int value) => Calendar?.Rebuild();
+    partial void OnDraftDurationChanged(double value)
+    {
+        double c = Math.Clamp(Math.Round(value), 1, 365);
+        if (c != value) { DraftDuration = c; return; }
+        Calendar?.Rebuild();
     }
 
     // Time 
@@ -280,4 +331,5 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(Blueprint));
         RedrawRequested?.Invoke(this, EventArgs.Empty);
     }
+
 }

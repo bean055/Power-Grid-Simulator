@@ -45,7 +45,7 @@
         <Style Selector="Button.Btn-Grid">
             <Setter Property="MinWidth" Value="80"/>
             <Setter Property="FontSize" Value="10"/>
-            <Setter Property="Background" Value="#633987"/>
+            <Setter Property="Background" Value="#8568A1"/>
             <Setter Property="CornerRadius" Value="16"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="Padding" Value="5"/>
@@ -128,9 +128,21 @@
             <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
 
                 <Border Grid.Column="0" BorderBrush="LightGray" BorderThickness="0,0,1,0">
+                    <Grid>
                     <v:MapViewpoint Blueprint="{Binding Blueprint}"
                                     SelectedNode="{Binding SelectedNode, Mode=TwoWay}"
                                     SelectedCable="{Binding SelectedCable, Mode=TwoWay}"/>
+                    <StackPanel Orientation="Horizontal"
+                    Spacing="6"
+                    Margin="0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Bottom"
+                    Background="Gray"
+                    Opacity="0.3">
+                        <Button Content="C" Command="{Binding OpenConfigCommand}"/>
+
+                    </StackPanel>
+                    </Grid>
                 </Border>
 
                 <!-- INSPECTOR -->
@@ -480,6 +492,168 @@
                     </StackPanel>
                 </StackPanel>
             </ScrollViewer>
+        </Border>
+    </Border>
+     <!-- CONFIG POPUP -->
+    <Border Grid.Row="1"
+            Background="#AA000000"
+            IsVisible="{Binding IsConfigOpen}">
+        <Border Background="#AA000000"
+                Padding="14"
+                MinWidth="320"
+                MinHeight="500"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+            <Border.Styles>
+                <Style Selector="TextBox.config-value">
+                    <Setter Property="Padding" Value="4,2" />
+                    <Setter Property="VerticalContentAlignment" Value="Center" />
+                    <Setter Property="BorderThickness" Value="0" />
+                </Style>
+                <Style Selector="TextBlock.config-identifier">
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                    <Setter Property="FontSize" Value="11"/>
+                    <Setter Property="Foreground" Value="Gray"/>
+                    <Setter Property="FontFamily" Value="Consolas, Courier New, monospace"/>
+                </Style>
+                <Style Selector="TextBox.config-value:focus /template/ Border#PART_BorderElement">
+                    <Setter Property="Background" Value="Transparent" />
+                </Style>
+                <Style Selector="TextBox.config-value:pointerover /template/ Border#PART_BorderElement">
+                    <Setter Property="Background" Value="Transparent" />
+                </Style>
+                <Style Selector="ToggleButton.config-edit">
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="Padding" Value="4,2" />
+                </Style>
+                <Style Selector="ToggleButton.config-edit:checked /template/ ContentPresenter">
+                    <Setter Property="Background" Value="#8568A1" />
+                </Style>
+                <Style Selector="Button.config-close">
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="Padding" Value="6,2" />
+                </Style>
+            </Border.Styles>
+
+            <StackPanel Spacing="5">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="Simulation Config"
+                               FontWeight="SemiBold"
+                               FontSize="15"
+                               VerticalAlignment="Center" />
+                    <Button Grid.Column="1"
+                            Classes="config-close"
+                            Content="close"
+                            Command="{Binding CloseConfigCommand}" />
+                    <Button Content="Save"
+                            Classes="config-close"
+                            HorizontalAlignment="Right"
+                            Command="{Binding SaveConfigCommand}" />
+                </Grid>
+
+                <StackPanel Spacing="3">
+                    <Grid ColumnDefinitions="150,*,Auto">
+                        <TextBlock Grid.Column="0"
+                                   Text="Town Name"
+                                   Classes="config-identifier"
+                                   VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1"
+                                 Classes="config-value"
+                                 Text="{Binding DraftTownName}"
+                                 IsReadOnly="{Binding !IsEditingTownName}" />
+                        <ToggleButton Grid.Column="2"
+                                      Classes="config-edit"
+                                      Content="edit"
+                                      IsChecked="{Binding IsEditingTownName}"
+                                      Margin="8,0,0,0" />
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="150,*,Auto">
+                        <TextBlock Grid.Column="0"
+                                   Text="Simulation Duration"
+                                   Classes="config-identifier"
+                                   VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1"
+                                 Classes="config-value"
+                                 Text="{Binding DraftDuration}"
+                                 IsReadOnly="{Binding !IsEditingDuration}" />
+                        <ToggleButton Grid.Column="2"
+                                      Classes="config-edit"
+                                      Content="edit"
+                                      IsChecked="{Binding IsEditingDuration}"
+                                      Margin="8,0,1,3" />
+                    </Grid>
+
+                    <Slider IsVisible="{Binding IsEditingDuration}"
+                            Minimum="1"
+                            Maximum="365"
+                            Value="{Binding DraftDuration}"
+                            TickFrequency="1"
+                            IsSnapToTickEnabled="True" />
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="150,*,Auto">
+                        <TextBlock Grid.Column="0" Text="Simulation start day"
+                                   Classes="config-identifier" VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1" Classes="config-value"
+                                 Text="{Binding DraftStartDay}"
+                                 IsReadOnly="{Binding !IsChangingStartDay}" />
+                        <ToggleButton Grid.Column="2" Classes="config-edit" Content="edit"
+                                      IsChecked="{Binding IsChangingStartDay}"
+                                      Margin="8,0,0,0" />
+                    </Grid>
+
+
+                <StackPanel Spacing="6" IsVisible="{Binding IsChangingStartDay}">
+                    <StackPanel.Styles>
+                        <Style Selector="Button.day">
+                            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                            <Setter Property="Padding" Value="0,3"/>
+                            <Setter Property="FontSize" Value="9"/>
+                        </Style>
+                        <Style Selector="Button.day /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background" Value="Transparent"/>
+                        </Style>
+                        <Style Selector="Button.day.included /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background" Value="#44633987"/>
+                        </Style>
+                        <Style Selector="Button.day.start /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background" Value="#8568A1"/>
+                        </Style>
+                    </StackPanel.Styles>
+
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Button Content="&lt;" Command="{Binding Calendar.PrevMonthCommand}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Calendar.MonthTitle}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Button Grid.Column="2" Content="&gt;" Command="{Binding Calendar.NextMonthCommand}"/>
+                    </Grid>
+
+                    <ItemsControl ItemsSource="{Binding Calendar.Days}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Columns="7"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CalendarDayItem">
+                                <Border>   
+                                    <Button Classes="day"
+                                            Classes.included="{Binding IsIncluded}"
+                                            Classes.start="{Binding IsStartDay}"
+                                            IsVisible="{Binding IsInMonth}"
+                                            Content="{Binding DayOfMonth}"
+                                            CommandParameter="{Binding}"
+                                            Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).Calendar.SelectDayCommand}"/>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                    </StackPanel>
+            </StackPanel>
         </Border>
     </Border>
     </Grid>
