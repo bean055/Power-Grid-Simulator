@@ -330,17 +330,35 @@ public class MapViewpoint : Control
                         GeneratorNode => new SolidColorBrush(Color.Parse("#FFC40C")),
                         SubstationNode => new SolidColorBrush(Color.Parse("#03C03C")),
                         ConsumerNode => new SolidColorBrush(Color.Parse("#B53389")),
+                        FeederPillarNode => new SolidColorBrush(Color.Parse("#00BFFF")),
                         _ => new SolidColorBrush(Color.Parse("#FFFFFF")),
                     };
-                    ctx.DrawRectangle(
-                        backgroundBrush,
-                        new Pen(Brushes.White, 1),
-                        new Rect(n.X - 20, n.Y - 20, 40, 40)
-                    );
+                    if (!(n is FeederPillarNode))
+                    {
+                        ctx.DrawRectangle(
+                            backgroundBrush,
+                            new Pen(Brushes.White, 1),
+                            new Rect(n.X - 20, n.Y - 20, 40, 40)
+                        );
+                    }else
+                    {
+                        ctx.DrawEllipse(
+                            backgroundBrush,
+                            new Pen(Brushes.White, 1),
+                            new Point(n.X, n.Y),
+                            10,
+                            10
+                        );
+                    }
+                    
                     var icon = GetIcon(GetNodeIconName(n));
-                    if (icon != null)
+                    if (icon != null && !(n is FeederPillarNode))
                     {
                         ctx.DrawImage(icon, new Rect(n.X - 17, n.Y - 17, 35, 35));
+                    }
+                    else if (icon != null && n is FeederPillarNode)
+                    {
+                        ctx.DrawImage(icon, new Rect(n.X - 7, n.Y - 7, 14, 14));
                     }
 
                     if (!string.IsNullOrEmpty(n.Name))
@@ -401,7 +419,13 @@ public class MapViewpoint : Control
                 ConsumerType.Commercial => "Commercial-icon.png",
                 ConsumerType.Residential => "Residential-icon.png",
                 _ => "Residential-icon.png"
-            }
+            },
+            FeederPillarNode feeder => feeder.FeederType switch
+            {
+                FeederPillarType.Regular => "FeederPillar-icon.png",
+                FeederPillarType.Industrial => "FeederPillar-icon.png",
+                _ => "FeederPillar-icon.png"
+            },
 
         };
     }

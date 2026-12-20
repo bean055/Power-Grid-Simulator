@@ -10,6 +10,8 @@ namespace PowerGridSim.Models
     public enum GeneratorType { PowerPlant, AlternativeGeneration, HVDC_Link }
     public enum SubstationType { TransmissionSubstation, GridSupplyPoint, DistributionSubstation }
     public enum ConsumerType { Industrial, Commercial, Residential }
+    public enum FeederPillarType {Regular, Industrial }
+
     public enum NodeCableType { TransmissionLine, DistributionLine }
     public enum NodeCableConstruction { Overground, Underground, SubSea}
 
@@ -130,6 +132,18 @@ namespace PowerGridSim.Models
             DemandMWAt(t) * Math.Tan(Math.Acos(EffectivePowerFactor));
     }
 
+    public class FeederPillarNode : MapNode
+    {
+        [XmlAttribute] public FeederPillarType FeederType { get; set; }
+        [XmlAttribute] public int ConnectionNumber { get; set; }
+        [XmlAttribute] public int ConsumerConnections { get; set; }
+        [XmlAttribute] public bool IsSmartMetered { get; set; }
+
+        [XmlIgnore] protected override double DefaultKV => 0.4;
+        [XmlIgnore] public double RepairTimeMultiplier => FeederType == FeederPillarType.Industrial ? 2.0 : 1.0;
+
+    }
+
     public class GridCable
     {
         [XmlAttribute] public string Id { get; set; } = string.Empty;
@@ -201,7 +215,8 @@ namespace PowerGridSim.Models
         {
             PowerPlant, AlternativeGeneration, HVDC_Link,
             TransmissionSubstation, GridSupplyPoint, DistributionSubstation,
-            IndustrialConsumer, CommercialConsumer, ResidentialConsumer
+            IndustrialConsumer, CommercialConsumer, ResidentialConsumer,
+            RegularFeederPillar, IndustrialFeederPillar
         }
         public static class NodeCreation
         {
@@ -218,6 +233,8 @@ namespace PowerGridSim.Models
                     NewNodeType.IndustrialConsumer => new ConsumerNode { ConsumerType = ConsumerType.Industrial },
                     NewNodeType.CommercialConsumer => new ConsumerNode { ConsumerType = ConsumerType.Commercial },
                     NewNodeType.ResidentialConsumer => new ConsumerNode { ConsumerType = ConsumerType.Residential },
+                    NewNodeType.IndustrialFeederPillar => new FeederPillarNode { FeederType = FeederPillarType.Industrial},
+                    NewNodeType.RegularFeederPillar => new FeederPillarNode { FeederType = FeederPillarType.Regular},
 
                     _ => throw new ArgumentOutOfRangeException(nameof(type), type, $"Unknown node type {type}")
                 };

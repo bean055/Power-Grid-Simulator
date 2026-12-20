@@ -200,7 +200,7 @@
                                     <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding SelectedState.IsBlackedOut, StringFormat='Blacked out: {0}'}" Classes="MetricValue"/>
                                 </Grid>
                             </StackPanel>
-
+                            
                             <!-- CABLE -->
                             <StackPanel Spacing="6" IsVisible="{Binding HasCableSelection}">
                                 <TextBlock Text="{Binding SelectedCable.Name}" Classes="Inspectorh1" TextWrapping="Wrap"/>
