@@ -48,7 +48,7 @@
             <Setter Property="Background" Value="#8568A1"/>
             <Setter Property="CornerRadius" Value="16"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Padding" Value="3"/>
         </Style><!--btn grid-->
 
         <Style Selector="TextBox.PopupInput">
@@ -264,7 +264,11 @@
 
                     <StackPanel Grid.Row="2" Grid.Column="0"
                                 Orientation="Horizontal" VerticalAlignment="Center" Spacing="12">
-
+                        <Button Name="BtnDayBack" Classes="Btn-Time"
+                                Command="{Binding PreviousDay}" ToolTip.Tip="Previous day">
+                            <Image Source="/Assets/Images/DaySkip-icon.png"
+                                   RenderTransform="scale(-1,1)"/>
+                        </Button>
                         <Button Name="BtnStepBack" Classes="Btn-Time"
                                 Command="{Binding StepBack}" ToolTip.Tip="Previous hour">
                             <Image Source="/Assets/Images/TimeSkip-icon.png">
@@ -285,6 +289,11 @@
                         <Button Name="BtnStepFwd" Classes="Btn-Time"
                                 Command="{Binding StepForward}" ToolTip.Tip="Next hour">
                             <Image Source="/Assets/Images/TimeSkip-icon.png"/>
+                        </Button>
+
+                        <Button Name="BtnDayForward" Classes="Btn-Time"
+                                Command="{Binding NextDay}" ToolTip.Tip="Next day">
+                            <Image Source="/Assets/Images/DaySkip-icon.png"/>
                         </Button>
                     </StackPanel>
 

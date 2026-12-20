@@ -259,6 +259,23 @@ public partial class MainViewModel : ObservableObject
         CurrentHour = Math.Max(CurrentHour - 1, 0);
         SecondsIntoHour = 0;
     }
+    [RelayCommand]
+    public void NextDay()
+    {
+        Pause();
+        if (Timeline == null || Timeline.Frames.Count == 0) return;
+        int target = (CurrentHour / 24 + 1) * 24;          
+        if (target > Timeline.Frames.Count - 1) return;    
+        CurrentHour = target;
+        SecondsIntoHour = 0;
+    }
+    [RelayCommand]
+    public void PreviousDay()
+    {
+        Pause();
+        CurrentHour = Math.Max((CurrentHour / 24 - 1) * 24, 0);   
+        SecondsIntoHour = 0;
+    }
 
     public void Play()
     {
